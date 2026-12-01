@@ -1,0 +1,19 @@
+<section class="cta" aria-labelledby="cta-title">
+  <picture class="cta__media" aria-hidden="true">
+    <source type="image/webp" srcset="/assets/img/lake-sunset-1000.webp 1000w, /assets/img/lake-sunset-1500.webp 1500w" sizes="100vw">
+    <img src="/assets/img/lake-sunset-1500.jpg" alt="" width="1500" height="1015" loading="lazy" decoding="async">
+  </picture>
+  <div class="container cta__inner">
+    <div>
+      <h2 id="cta-title" class="reveal">{{cta.title}}</h2>
+      <p class="reveal" style="--d:.08s">{{cta.text}}</p>
+    </div>
+    <div class="cta__side reveal" style="--d:.14s">
+      <div class="cta__actions">
+        <a class="btn btn--brass" href="/contact-us{{cta.query}}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>{{cta.button}}</a>
+        <a class="btn btn--ghost-light" href="tel:2313735245"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>(231) 373-5245</a>
+      </div>
+      <p class="cta__meta">Cross + Compass, PLC · Petoskey, Michigan · Serving Northern Michigan</p>
+    </div>
+  </div>
+</section>

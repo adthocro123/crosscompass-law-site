@@ -1,0 +1,209 @@
+<!--{
+  "path": "/contact-us",
+  "title": "Contact a Petoskey, MI Attorney — Cross + Compass, PLC",
+  "description": "Contact Cross + Compass, PLC in Petoskey, Michigan to discuss your legal needs. We help individuals and families throughout Northern Michigan with estate planning, probate and trust administration, elder law, and real estate matters. Schedule a consultation or send us a message to get started.",
+  "nav": "contact",
+  "breadcrumb": "Schedule a Consultation",
+  "scheduler": true
+}-->
+<main id="main">
+
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="container page-hero__grid">
+      <div>
+        <p class="eyebrow reveal">Schedule a Consultation</p>
+        <h1 id="page-title" class="reveal" style="--d:.06s">Let’s Start a Conversation</h1>
+      </div>
+      <div class="page-hero__body reveal" style="--d:.14s">
+        <p>To help us best serve your inquiry, we recommend that you first describe the issue you’re having before telling us what you want to achieve. You may also email or call us to make an appointment. Our general response time is one business day.</p>
+        <div class="contact-strip">
+          <a href="mailto:steve@crosscompasslaw.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>steve@crosscompasslaw.com</a>
+          <a href="tel:2313735245"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>(231) 373-5245</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=2206+Mitchell+Park+Drive+Unit+10+Petoskey+MI+49770" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>2206 Mitchell Park Drive, Unit #10, Petoskey, MI 49770</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="booking" id="schedule" aria-labelledby="scheduler-title">
+    <div class="container">
+      <div class="scheduler" data-scheduler data-api="/api" data-duration="{{scheduling.durationMinutes}}">
+        <div class="scheduler__head">
+          <h2 class="scheduler__title" id="scheduler-title">
+            <svg aria-hidden="true"><use href="#i-mark"/></svg>Schedule a Consultation
+            <span class="demo-flag" data-demo-flag hidden>Preview · demo calendar</span>
+          </h2>
+          <ol class="stepper" data-stepper aria-label="Steps"></ol>
+        </div>
+
+        <form class="scheduler__form" data-form novalidate>
+          <div class="honeypot" aria-hidden="true">
+            <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <!-- Step: your details -->
+          <section class="step" data-step="details" aria-labelledby="step-details-title">
+            <div class="step__header">
+              <div>
+                <h3 class="step__title" id="step-details-title" tabindex="-1">Your information</h3>
+                <p class="step__sub">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+              </div>
+            </div>
+            <div class="details">
+              <div class="fields">
+                <fieldset class="field field--full">
+                  <legend class="label">Name <span class="req" aria-hidden="true">*</span></legend>
+                  <div class="name-row">
+                    <div class="field" data-field="firstName">
+                      <label class="sublabel" for="f-first">First Name</label>
+                      <input class="input" id="f-first" name="firstName" type="text" autocomplete="given-name" required maxlength="80" aria-describedby="e-firstName">
+                      <p class="field__error" id="e-firstName"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Please enter your first name.</span></p>
+                    </div>
+                    <div class="field" data-field="lastName">
+                      <label class="sublabel" for="f-last">Last Name</label>
+                      <input class="input" id="f-last" name="lastName" type="text" autocomplete="family-name" required maxlength="80" aria-describedby="e-lastName">
+                      <p class="field__error" id="e-lastName"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Please enter your last name.</span></p>
+                    </div>
+                  </div>
+                </fieldset>
+                <div class="field" data-field="email">
+                  <label class="label" for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+                  <input class="input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="e-email">
+                  <p class="field__error" id="e-email"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Please enter a valid email address.</span></p>
+                </div>
+                <div class="field" data-field="phone">
+                  <label class="label" for="f-phone">Phone <span class="opt" data-phone-opt>(optional)</span><span class="req" data-phone-req aria-hidden="true" hidden>*</span></label>
+                  <input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="e-phone">
+                  <p class="field__error" id="e-phone"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Please enter a phone number we can call.</span></p>
+                </div>
+                <div class="field field--full" data-field="topic">
+                  <label class="label" for="f-topic">How can we help?</label>
+                  <select class="select" id="f-topic" name="topic">
+                    <option value="">Select an option</option>
+                    {{{scheduling.topicOptions}}}
+                  </select>
+                </div>
+                <div class="field field--full" data-field="message">
+                  <label class="label" for="f-message">Tell us briefly about your situation <span class="req" aria-hidden="true">*</span></label>
+                  <p class="hint" id="h-message">Please do not include confidential or sensitive information in this form. Contacting Cross + Compass, PLC through this website does not create an attorney-client relationship.</p>
+                  <textarea class="textarea" id="f-message" name="message" required maxlength="4000" rows="5" aria-describedby="h-message e-message"></textarea>
+                  <p class="field__error" id="e-message"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Please tell us briefly about your situation.</span></p>
+                </div>
+                <fieldset class="field field--full" data-field="meetingType">
+                  <legend class="label">How would you like to meet?</legend>
+                  <div class="choices">
+                    {{{scheduling.meetingChoices}}}
+                  </div>
+                </fieldset>
+              </div>
+
+              <aside class="panel" aria-label="Consultation details">
+                <div class="panel__row">
+                  <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                  <div><strong>{{scheduling.durationMinutes}}-minute consultation</strong>Every open time is shown on the next step.</div>
+                </div>
+                <div class="panel__next">
+                  <p class="panel__next-label">Next available</p>
+                  <p class="panel__next-time" data-next-available>Checking the calendar…</p>
+                  <button type="button" class="btn btn--ghost btn--sm" data-action="time-first"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>See all available times</button>
+                </div>
+                <hr>
+                <div class="panel__row">
+                  <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                  <div><strong>Prefer to call?</strong><a href="tel:2313735245">(231) 373-5245</a></div>
+                </div>
+                <div class="panel__row">
+                  <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                  <div><strong>Or email</strong><a href="mailto:steve@crosscompasslaw.com">steve@crosscompasslaw.com</a></div>
+                </div>
+              </aside>
+            </div>
+            <div class="step__footer">
+              <button type="button" class="btn btn--ghost" data-action="back" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</button>
+              <button type="button" class="btn btn--ghost" data-action="time-first" data-hide-when-time-first><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>View availability first</button>
+              <div class="step__footer-actions">
+                <button type="button" class="btn" data-action="next">Continue<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step: choose a time -->
+          <section class="step" data-step="time" aria-labelledby="step-time-title" hidden>
+            <div class="step__header">
+              <div>
+                <h3 class="step__title" id="step-time-title" tabindex="-1">Choose a time</h3>
+                <p class="step__sub" data-avail-summary>Every open consultation time for the next few weeks, all in one view.</p>
+              </div>
+              <div class="avail-tools" data-avail-tools hidden>
+                <div class="segmented" role="group" aria-label="Show times in" data-tz-toggle></div>
+              </div>
+            </div>
+            <div data-time-alert></div>
+            <div data-board>
+              <div class="loading">
+                <svg class="compass-spin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" stroke-width="3"/><g class="needle" fill="currentColor"><path d="M50 14Q53 32 50 50Q47 32 50 14Z"/><path d="M50 50Q53 68 50 86Q47 68 50 50Z" opacity=".35"/></g></svg>
+                <p>Checking the calendar for open times…</p>
+              </div>
+            </div>
+            <div class="legend" data-legend hidden>
+              <span><i class="l-open"></i>Available</span>
+              <span><i class="l-sel"></i>Your selection</span>
+              <span><i class="l-none"></i>Not available</span>
+            </div>
+            <div class="step__footer">
+              <div class="selection" data-selection>
+                <span class="selection__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                <span class="selection__text">
+                  <span class="selection__label">Your selection</span>
+                  <span class="selection__value" data-selection-value>No time selected yet</span>
+                </span>
+              </div>
+              <div class="step__footer-actions">
+                <button type="button" class="btn btn--ghost" data-action="back"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</button>
+                <button type="button" class="btn" data-action="next" data-needs-slot>Continue<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step: review & confirm -->
+          <section class="step" data-step="review" aria-labelledby="step-review-title" hidden>
+            <div class="step__header">
+              <div>
+                <h3 class="step__title" id="step-review-title" tabindex="-1">Review &amp; confirm</h3>
+                <p class="step__sub">Check the details below, then confirm your consultation.</p>
+              </div>
+            </div>
+            <div data-review-alert></div>
+            <div class="review" data-review></div>
+            <p class="disclaimer"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Please do not include confidential or sensitive information in this form. Contacting Cross + Compass, PLC through this website does not create an attorney-client relationship.</span></p>
+            <div class="turnstile" data-turnstile hidden></div>
+            <div class="step__footer">
+              <div class="selection has-value">
+                <span class="selection__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                <span class="selection__text">
+                  <span class="selection__label">Consultation</span>
+                  <span class="selection__value" data-review-when></span>
+                </span>
+              </div>
+              <div class="step__footer-actions">
+                <button type="button" class="btn btn--ghost" data-action="back"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</button>
+                <button type="submit" class="btn" data-confirm><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Confirm consultation</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Done -->
+          <section class="step" data-step="done" aria-labelledby="step-done-title" hidden></section>
+        </form>
+        <p class="sr-only" aria-live="polite" data-live></p>
+      </div>
+      <noscript>
+        <div class="alert alert--info" style="margin-top:24px">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div><strong>Online scheduling needs JavaScript.</strong><p>You may also email or call us to make an appointment: <a href="tel:2313735245">(231) 373-5245</a> · <a href="mailto:steve@crosscompasslaw.com">steve@crosscompasslaw.com</a></p></div>
+        </div>
+      </noscript>
+    </div>
+  </section>
+
+</main>

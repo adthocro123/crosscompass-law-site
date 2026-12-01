@@ -1,0 +1,23 @@
+# Copy to .dev.vars for local testing against the real calendar (never commit .dev.vars).
+# In production, set these as encrypted environment variables in Cloudflare Pages.
+
+# "google" for the real calendar, "demo" for sample availability.
+CALENDAR_PROVIDER=demo
+
+# From Google Cloud (see README → "Connect Google Calendar").
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REFRESH_TOKEN=
+# Calendar that receives bookings ("primary" = the account's main calendar).
+GOOGLE_CALENDAR_ID=primary
+# Optional: other calendars whose busy times should also block availability, comma-separated.
+GOOGLE_BUSY_CALENDAR_IDS=
+
+# Optional spam protection (Cloudflare Turnstile).
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Optional: email the office a summary of every new booking (via resend.com).
+RESEND_API_KEY=
+NOTIFY_EMAIL=
+NOTIFY_FROM=
