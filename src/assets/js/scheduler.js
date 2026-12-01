@@ -8,7 +8,9 @@
   const root = document.querySelector('[data-scheduler]');
   if (!root) return;
 
+  // "/api" (same site), a full URL (API hosted elsewhere), or "demo" (in-browser demo calendar).
   const API = (root.dataset.api || '/api').replace(/\/$/, '');
+  const DEMO = API === 'demo';
   const DURATION = Number(root.dataset.duration) || 60;
   const OFFICE = {
     phone: '(231) 373-5245',
@@ -96,6 +98,17 @@
   };
   const allSlots = () => (state.data?.days || []).flatMap((d) => d.slots);
   const findSlot = (start) => allSlots().find((s) => s.start === start) || null;
+
+  let demoReady = null;
+  function apiFetch(path, init) {
+    if (!DEMO) return fetch(`${API}${path}`, init);
+    demoReady ||= new Promise((resolve, reject) => {
+      if (window.ccDemoApi) return resolve();
+      window.addEventListener('cc-demo-ready', () => resolve(), { once: true });
+      window.setTimeout(() => (window.ccDemoApi ? resolve() : reject(new Error('demo unavailable'))), 10000);
+    });
+    return demoReady.then(() => window.ccDemoApi(path, init));
+  }
 
   // ------------------------------------------------------------ form values
   const meetingType = () => form.querySelector('input[name="meetingType"]:checked')?.value || 'office';
@@ -293,7 +306,7 @@
     state.loadError = null;
     if (!silent) { renderNextAvailable(); if (state.current === 'time') renderBoard(); }
     try {
-      const res = await fetch(`${API}/availability`, { headers: { accept: 'application/json' }, cache: 'no-store' });
+      const res = await apiFetch('/availability', { headers: { accept: 'application/json' }, cache: 'no-store' });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body || !Array.isArray(body.days)) throw Object.assign(new Error(body?.error || `HTTP ${res.status}`), { status: res.status });
       state.data = body;
@@ -602,7 +615,7 @@
     setBusy(true);
     const payload = { ...values(), start: state.selected.start, website: form.elements.website.value, turnstileToken: state.turnstileToken };
     try {
-      const res = await fetch(`${API}/book`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await apiFetch('/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => ({}));
       if (res.ok && body.ok) { showDone(body.booking); return; }
       if (res.status === 409) {

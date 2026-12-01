@@ -5,6 +5,14 @@
 //   src/assets/          copied as-is to dist/assets
 //
 // Template tags: {{> partial}}  {{value}} (HTML-escaped)  {{{value}}} (raw)
+//
+// Deployment options (environment variables, all optional; defaults = production):
+//   BASE_PATH=/crosscompass-law-site  site is served from a sub-path (GitHub Pages project site)
+//   PUBLIC_URL=https://…              where this copy lives (share-preview image and link)
+//   SITE_NOINDEX=1                    keep search engines out (previews)
+//   SCHEDULER_API=/api                scheduling API: "/api" (same site, default), a full URL
+//                                     (API hosted elsewhere), or "demo" (in-browser demo calendar)
+//   TARGET=github-pages               write .nojekyll and skip Cloudflare-only files
 
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -33,6 +41,14 @@ const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
 const stripTags = (s) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const decode = (s) =>
   s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+// Prefix root-relative URLs ("/about", "/assets/…") with a sub-path, e.g. for GitHub Pages.
+function withBase(html, base) {
+  if (!base) return html;
+  return html
+    .replace(/(\s(?:href|src|action|poster)=")\/(?!\/)/g, `$1${base}/`)
+    .replace(/(\s(?:srcset|imagesrcset)=")([^"]*)"/g, (_, attr, list) => `${attr}${list.replace(/(^|,\s*)\/(?!\/)/g, `$1${base}/`)}"`);
+}
 
 function render(tpl, data, partials, depth = 0) {
   if (depth > 6) throw new Error('Partials nested too deeply');
@@ -197,6 +213,10 @@ export async function build({ quiet = false } = {}) {
   const scheduling = await schedulingData();
   const year = new Date().getFullYear();
   const noindex = process.env.SITE_NOINDEX === '1';
+  const base = (process.env.BASE_PATH || '').replace(/\/+$/, '');
+  const publicUrl = (process.env.PUBLIC_URL || SITE.url).replace(/\/+$/, '');
+  const schedulerApi = process.env.SCHEDULER_API || '/api';
+  const githubPages = process.env.TARGET === 'github-pages';
 
   const pages = [];
   for (const file of (await readdir(path.join(SRC, 'pages'))).filter((f) => f.endsWith('.html')).sort()) {
@@ -209,6 +229,9 @@ export async function build({ quiet = false } = {}) {
       year,
       v: versions,
       canonical,
+      publicUrl,
+      ogUrl: page.meta.path === '/' ? `${publicUrl}/` : `${publicUrl}${page.meta.path}`,
+      schedulerApi,
       scheduling,
       cta: { query: '', ...(page.meta.cta || {}) },
     };
@@ -221,7 +244,10 @@ export async function build({ quiet = false } = {}) {
       (page.meta.preloadHero
         ? '<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/lake-sunset-750.webp 750w, /assets/img/lake-sunset-1000.webp 1000w, /assets/img/lake-sunset-1500.webp 1500w, /assets/img/lake-sunset-2500.webp 2500w" imagesizes="100vw" fetchpriority="high">'
         : '');
-    data.scripts = page.meta.scheduler ? `<script src="/assets/js/scheduler.js?v=${versions.scheduler}" defer></script>` : '';
+    data.scripts = page.meta.scheduler
+      ? (schedulerApi === 'demo' ? '<script type="module" src="/assets/demo/server/browser-demo.js"></script>\n' : '') +
+        `<script src="/assets/js/scheduler.js?v=${versions.scheduler}" defer></script>`
+      : '';
 
     let html = [
       render(partials.head, data, partials),
@@ -236,6 +262,7 @@ export async function build({ quiet = false } = {}) {
     if (page.meta.nav) {
       html = html.replace(new RegExp(`data-nav="${page.meta.nav}"`, 'g'), `data-nav="${page.meta.nav}" aria-current="page"`);
     }
+    html = withBase(html, base);
     const leftover = html.match(/\{\{[^}]*\}\}/);
     if (leftover) throw new Error(`${file}: unrendered template tag ${leftover[0]}`);
 
@@ -259,6 +286,18 @@ export async function build({ quiet = false } = {}) {
     noindex ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`,
   );
 
+  // In-browser demo calendar: ship the (secret-free) scheduling engine to the browser.
+  if (schedulerApi === 'demo') {
+    await cp(path.join(ROOT, 'server'), path.join(OUT, 'assets/demo/server'), { recursive: true });
+    await cp(path.join(ROOT, 'scheduling.config.js'), path.join(OUT, 'assets/demo/scheduling.config.js'));
+  }
+
+  if (githubPages) {
+    await writeFile(path.join(OUT, '.nojekyll'), '');
+    if (!quiet) console.log(`Built ${pages.length} pages into dist/ for GitHub Pages (base "${base || '/'}", scheduler: ${schedulerApi}) in ${Date.now() - started} ms`);
+    return { pages };
+  }
+
   // Hosting rules (Cloudflare Pages / Netlify format).
   const csp = [
     "default-src 'self'",
@@ -266,7 +305,7 @@ export async function build({ quiet = false } = {}) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${/^https?:\/\//.test(schedulerApi) ? ` ${new URL(schedulerApi).origin}` : ''}`,
     'frame-src https://challenges.cloudflare.com',
     "base-uri 'self'",
     "form-action 'self'",

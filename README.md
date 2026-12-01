@@ -4,7 +4,8 @@ A rebuild of [crosscompasslaw.com](https://www.crosscompasslaw.com). **Every wor
 
 - Static pages (no framework) + a small serverless API for scheduling
 - Zero npm dependencies. Needs Node 20+ (built with Node 24).
-- Hosted on Cloudflare Pages (free tier is enough), but any host with serverless functions works.
+- **Live preview:** <https://adthocro123.github.io/crosscompass-law-site/> (GitHub Pages, demo calendar). See [GitHub Pages](#github-pages).
+- For the real site: Cloudflare Pages (free), or GitHub Pages plus a free Cloudflare Worker for the scheduler.
 
 ---
 
@@ -68,8 +69,43 @@ Optional variables (all listed in `.dev.vars.example`):
 | `GOOGLE_BUSY_CALENDAR_IDS` | Extra calendars whose busy times should also block availability (e.g. a personal calendar shared with steve@) |
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check on the Confirm step |
 | `RESEND_API_KEY` / `NOTIFY_EMAIL` / `NOTIFY_FROM` | Also email the office a summary of each new booking (via resend.com) |
+| `ALLOWED_ORIGINS` | Only for the standalone Worker: websites allowed to call the API |
 
 ---
+
+## GitHub Pages
+
+The repo publishes itself to **<https://adthocro123.github.io/crosscompass-law-site/>** through `.github/workflows/pages.yml`. Every push to `main` runs the tests, builds, and redeploys (about a minute). Watch progress under the repo's **Actions** tab.
+
+This copy is a **preview**:
+
+- It is marked `noindex`, so it won't compete in Google with the firm's real site.
+- GitHub Pages can only serve files, not run server code. The scheduler therefore runs its **demo calendar inside the visitor's browser** (badge: "Preview · demo calendar"). Everything works end to end, but nothing is booked and no invitations go out.
+
+### Taking real bookings while staying on GitHub Pages
+
+The scheduling API runs as a free **Cloudflare Worker**, and the GitHub Pages site calls it.
+
+1. Do "Connect Google Calendar" below to get the three `GOOGLE_*` values.
+2. Deploy the API:
+   ```bash
+   cd workers/scheduler-api
+   npx wrangler login
+   npx wrangler deploy                          # prints https://crosscompass-scheduler-api.<you>.workers.dev
+   npx wrangler secret put GOOGLE_CLIENT_ID      # repeat for GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN
+   ```
+3. In GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**: `SCHEDULER_API` = `https://crosscompass-scheduler-api.<you>.workers.dev/api`.
+4. **Actions → Deploy to GitHub Pages → Run workflow.** The badge disappears and bookings land on the real calendar.
+
+The Worker only accepts requests from the sites listed in `ALLOWED_ORIGINS` in `workers/scheduler-api/wrangler.toml`.
+
+### Making GitHub Pages the real site
+
+1. **Settings → Pages → Custom domain**: `www.crosscompasslaw.com`.
+2. At Squarespace Domains, point the `www` CNAME to `adthocro123.github.io`. As always, leave the email (MX/TXT) records alone.
+3. Add the repository variable `SITE_NOINDEX` = `0`, and do the Worker steps above.
+
+GitHub Pages can't send the extra security headers or the `/home` → `/` redirects that Cloudflare Pages uses (`dist/_headers`, `dist/_redirects`). Both hosts work; Cloudflare Pages is the more complete option.
 
 ## Deploy (Cloudflare Pages)
 
@@ -114,6 +150,8 @@ The domain's DNS is managed in **Squarespace Domains**.
 
 `npm run dev` rebuilds on save. FAQ answers automatically become Google FAQ structured data.
 
+Build options (environment variables): `BASE_PATH` (serve from a sub-path), `PUBLIC_URL`, `SITE_NOINDEX=1`, `SCHEDULER_API` (`/api`, a full URL, or `demo`), and `TARGET=github-pages`. They are documented at the top of `build.mjs`.
+
 ## Project layout
 
 ```
@@ -122,8 +160,11 @@ scheduling.config.js    office hours, consultation length, holidays, meeting typ
 server/availability.js  slot math (time zones/DST, buffers, notice) — pure functions
 server/google.js        Google Calendar connector (free/busy + create event with invite)
 server/demo.js          sample calendar for previews
-server/handlers.js      /api/availability and /api/book
+server/handlers.js      /api/availability and /api/book (+ CORS router for a separate site)
+server/browser-demo.js  runs the demo API in the browser (GitHub Pages preview)
 functions/api/          Cloudflare Pages Function wrappers
+workers/scheduler-api/  standalone Cloudflare Worker for the API (GitHub Pages + real bookings)
+.github/workflows/      GitHub Pages build and deploy
 scripts/dev.mjs         local preview server
 scripts/google-auth.mjs one-time Google sign-in helper
 src/                    pages, partials, CSS, JS, fonts, images

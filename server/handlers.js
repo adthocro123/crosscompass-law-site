@@ -3,6 +3,8 @@
 //
 //   GET  /api/availability  -> every open consultation time for the coming weeks
 //   POST /api/book          -> books one time (re-checked against the live calendar)
+//
+// handleApi() routes both and adds CORS for sites hosted elsewhere (ALLOWED_ORIGINS).
 
 import config from '../scheduling.config.js';
 import { bookingRange, computeAvailability, findSlot } from './availability.js';
@@ -235,4 +237,37 @@ export async function handleBook(request, env = {}) {
     console.error('[scheduler] booking failed:', err.message);
     return json({ error: 'calendar_unavailable' }, 502);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Cross-origin access, for when the website is hosted separately from this API
+// (e.g. site on GitHub Pages, API on a Cloudflare Worker). ALLOWED_ORIGINS is a
+// comma-separated list, e.g. "https://adthocro123.github.io,https://www.crosscompasslaw.com".
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get('origin');
+  const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return null;
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    'access-control-max-age': '86400',
+    vary: 'Origin',
+  };
+}
+
+/** Single entry point: routes .../availability and .../book, with CORS. */
+export async function handleApi(request, env = {}) {
+  const url = new URL(request.url);
+  const cors = corsHeaders(request, env);
+  if (request.method === 'OPTIONS') return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
+  let response;
+  if (url.pathname.endsWith('/availability') && request.method === 'GET') response = await handleAvailability(request, env);
+  else if (url.pathname.endsWith('/book') && request.method === 'POST') response = await handleBook(request, env);
+  else response = json({ error: 'not_found' }, 404);
+  if (!cors) return response;
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(response.body, { status: response.status, headers });
 }

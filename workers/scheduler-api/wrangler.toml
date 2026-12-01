@@ -1,0 +1,16 @@
+# Cloudflare Worker that serves /api/availability and /api/book for the
+# GitHub Pages copy of the site. Deploy from this folder: npx wrangler deploy
+name = "crosscompass-scheduler-api"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+CALENDAR_PROVIDER = "google"
+GOOGLE_CALENDAR_ID = "primary"
+# Websites allowed to call this API (comma-separated, no trailing slashes).
+ALLOWED_ORIGINS = "https://adthocro123.github.io,https://www.crosscompasslaw.com"
+
+# Secrets (never put them in this file). Set each once with:
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET
+#   npx wrangler secret put GOOGLE_REFRESH_TOKEN

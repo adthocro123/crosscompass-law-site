@@ -57,3 +57,24 @@ test('times outside office hours cannot be booked', async () => {
   const res = await book({ ...person, start: '2030-01-01T03:00:00.000Z' }, { 'x-forwarded-for': '10.0.0.6' });
   assert.equal(res.status, 409);
 });
+
+test('cross-origin access is granted only to configured sites', async () => {
+  const { handleApi } = await import('../server/handlers.js');
+  const env2 = { CALENDAR_PROVIDER: 'demo', ALLOWED_ORIGINS: 'https://adthocro123.github.io, https://www.crosscompasslaw.com' };
+  const req = (path, init = {}, origin = 'https://adthocro123.github.io') =>
+    handleApi(new Request(`http://api.test${path}`, { ...init, headers: { origin, ...(init.headers || {}) } }), env2);
+
+  const preflight = await req('/api/book', { method: 'OPTIONS' });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://adthocro123.github.io');
+  assert.match(preflight.headers.get('access-control-allow-headers'), /content-type/);
+
+  const avail = await req('/api/availability');
+  assert.equal(avail.status, 200);
+  assert.equal(avail.headers.get('access-control-allow-origin'), 'https://adthocro123.github.io');
+
+  const stranger = await req('/api/availability', {}, 'https://evil.example');
+  assert.equal(stranger.headers.get('access-control-allow-origin'), null);
+  assert.equal((await req('/api/book', { method: 'OPTIONS' }, 'https://evil.example')).status, 403);
+  assert.equal((await req('/api/nope')).status, 404);
+});
